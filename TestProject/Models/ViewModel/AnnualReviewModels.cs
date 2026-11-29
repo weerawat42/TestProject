@@ -116,3 +116,18 @@ public class DownloadFileResult
     public string FileName { get; set; } = "";
     public string ContentType { get; set; } = "application/octet-stream";
 }
+
+public class ReviewFileViewModel
+{
+    public long FileId { get; set; }
+
+    public string OwnerType { get; set; } = string.Empty;
+
+    public int OwnerId { get; set; }
+
+    public string FileType { get; set; } = string.Empty;
+
+    public string FileName { get; set; } = string.Empty;
+
+    public string DownloadUrl { get; set; } = string.Empty;
+}

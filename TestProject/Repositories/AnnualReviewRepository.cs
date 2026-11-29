@@ -133,8 +133,7 @@ public class AnnualReviewRepository : IAnnualReviewRepository
         return review;
     }
 
-    public async Task<T> ExecuteInTransactionAsync<T>(
-        Func<IAnnualReviewRepositoryTransaction, Task<T>> action)
+    public async Task<T> ExecuteInTransactionAsync<T>(Func<IAnnualReviewRepositoryTransaction, Task<T>> action)
     {
         await using var connection =
             new SqlConnection(_connectionString);
@@ -203,10 +202,34 @@ public class AnnualReviewRepository : IAnnualReviewRepository
             return null;
         }
     }
+
+    public async Task<List<ReviewFileViewModel>> GetFilesAsync(int reviewId)
+    {
+        await using var connection =
+            new SqlConnection(_connectionString);
+
+        const string sql = """
+        SELECT
+            FileId,
+            OwnerType,
+            OwnerId,
+            FileType,
+            FileName
+        FROM dbo.CustomerFiles
+        WHERE ReviewId = @ReviewId
+          AND IsDeleted = 0
+        ORDER BY FileId;
+        """;
+
+        var files = await connection.QueryAsync<ReviewFileViewModel>(
+            sql,
+            new { ReviewId = reviewId });
+
+        return files.ToList();
+    }
 }
 
-internal sealed class AnnualReviewRepositoryTransaction
-    : IAnnualReviewRepositoryTransaction
+internal sealed class AnnualReviewRepositoryTransaction : IAnnualReviewRepositoryTransaction
 {
     private readonly SqlConnection _connection;
     private readonly SqlTransaction _transaction;
@@ -541,4 +564,6 @@ internal sealed class AnnualReviewRepositoryTransaction
             },
             _transaction);
     }
+
+    
 }

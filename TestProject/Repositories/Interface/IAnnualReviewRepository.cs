@@ -11,6 +11,8 @@ public interface IAnnualReviewRepository
         Func<IAnnualReviewRepositoryTransaction, Task<T>> action);
 
     Task<DownloadFileResult?> DownloadAsync(long fileId);
+
+    Task<List<ReviewFileViewModel>> GetFilesAsync(int reviewId);
 }
 
 public interface IAnnualReviewRepositoryTransaction
@@ -57,4 +59,6 @@ public interface IAnnualReviewRepositoryTransaction
     Task<bool> IsAuthorizationValidAsync(
         int reviewId,
         int authorizationId);
+
+   
 }

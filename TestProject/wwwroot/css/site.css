@@ -20,3 +20,227 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+
+.annual-card {
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, .06);
+}
+
+.section-title {
+    font-size: 1.05rem;
+    font-weight: 650;
+    margin-bottom: 1rem;
+}
+
+.section-heading,
+.person-heading,
+.file-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.section-heading {
+    margin: 1.5rem 0 1rem;
+}
+
+.person-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+
+.person-heading {
+    margin-bottom: 18px;
+}
+
+    .person-heading h6 {
+        font-weight: 650;
+    }
+
+.file-section {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #edf0f3;
+}
+
+.file-section-title {
+    font-size: .875rem;
+    font-weight: 650;
+    margin-bottom: 10px;
+}
+
+.file-count {
+    color: #64748b;
+    font-size: .72rem;
+    font-weight: 500;
+}
+
+.existing-files {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+    .existing-files:empty::after {
+        content: "ยังไม่มีไฟล์แนบ";
+        color: #94a3b8;
+        font-size: .78rem;
+    }
+
+.file-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    background: #f8fafc;
+    border: 1px solid #edf0f3;
+    border-radius: 8px;
+    min-width: 0;
+}
+
+.file-info {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.file-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    border-radius: 7px;
+    background: #eaf1ff;
+    color: #2563eb;
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.file-name {
+    font-size: .8rem;
+    color: #334155;
+    overflow-wrap: anywhere;
+}
+
+.file-meta {
+    color: #94a3b8;
+    font-size: .7rem;
+}
+
+.file-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+    .file-actions .btn {
+        font-size: .72rem;
+        padding: 4px 8px;
+    }
+
+.upload-container {
+    margin-top: 12px;
+}
+
+.upload-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 9px;
+}
+
+.upload-slot {
+    padding: 10px 12px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 9px;
+    background: #fbfdff;
+    min-width: 0;
+}
+
+.upload-slot-title {
+    font-size: .8rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.upload-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1px solid #bfdbfe;
+    border-radius: 7px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: .75rem;
+    cursor: pointer;
+    transition: .15s ease;
+}
+
+    .upload-trigger:hover {
+        background: #dbeafe;
+    }
+
+    .upload-trigger input {
+        display: none;
+    }
+
+.selected-file {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border: 1px solid #bbf7d0;
+    border-radius: 7px;
+    background: #f0fdf4;
+}
+
+.selected-file-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: #166534;
+    font-size: .75rem;
+}
+
+.selected-file .btn {
+    flex-shrink: 0;
+    font-size: .7rem;
+    padding: 3px 7px;
+}
+
+.upload-hint {
+    display: block;
+    margin-top: 6px;
+    color: #94a3b8;
+    font-size: .68rem;
+}
+
+@media (max-width: 575.98px) {
+    .person-card {
+        padding: 13px;
+    }
+
+    .file-item {
+        align-items: flex-start;
+    }
+
+    .file-actions {
+        flex-direction: column;
+    }
+
+    .upload-grid {
+        grid-template-columns: 1fr;
+    }
+}

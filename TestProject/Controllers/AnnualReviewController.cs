@@ -28,6 +28,38 @@ public class AnnualReviewController : Controller
         return View(model);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> GetFiles(int reviewId)
+    {
+        if (reviewId <= 0)
+            return BadRequest(new
+            {
+                success = false,
+                message = "ReviewId ไม่ถูกต้อง"
+            });
+
+        var files = await _service.GetFilesAsync(reviewId);
+
+        var result = files.Select(file => new
+        {
+            fileId = file.FileId,
+            ownerType = file.OwnerType,
+            ownerId = file.OwnerId,
+            fileType = file.FileType,
+            fileName = file.FileName,
+            downloadUrl = Url.Action(
+                "Download",
+                "AnnualReview",
+                new { fileId = file.FileId })
+        });
+
+        return Json(new
+        {
+            data = result,
+            success = true
+        });
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Save(

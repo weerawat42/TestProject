@@ -12,4 +12,6 @@ public interface IAnnualReviewService
         List<IFormFile> files);
 
     Task<DownloadFileResult?> DownloadAsync(long fileId);
+
+    Task<List<ReviewFileViewModel>> GetFilesAsync(int reviewId);
 }

@@ -28,6 +28,14 @@ public class AnnualReviewService : IAnnualReviewService
         return _repository.GetAsync(reviewId);
     }
 
+    public async Task<List<ReviewFileViewModel>> GetFilesAsync(int reviewId)
+    {
+        if (reviewId <= 0)
+            throw new ArgumentException("ReviewId ไม่ถูกต้อง");
+
+        return await _repository.GetFilesAsync(reviewId);
+    }
+
     public async Task<DownloadFileResult?> DownloadAsync(long fileId)
     {
         return await _repository.DownloadAsync(fileId);
