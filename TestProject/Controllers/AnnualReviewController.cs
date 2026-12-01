@@ -29,6 +29,16 @@ public class AnnualReviewController : Controller
     }
 
     [HttpGet]
+
+    public IActionResult Create()
+    {
+        var model = new AnnualReviewViewModel();
+
+        return View("Edit", model);
+    }
+
+
+    [HttpGet]
     public async Task<IActionResult> GetFiles(int reviewId)
     {
         if (reviewId <= 0)

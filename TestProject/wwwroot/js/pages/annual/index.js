@@ -80,18 +80,16 @@
     }
 
     function getOwnerMetadata(card) {
-        const ownerType = card.dataset.ownerType;
+        const ownerId = Number(card.dataset.ownerId || 0);
 
-        if (ownerType === "OWNER") {
+        if (card.dataset.ownerType === "OWNER") {
             return {
                 OwnerType: "OWNER",
-                OwnerId: Number(card.dataset.ownerId || 0),
+                OwnerId: ownerId,
                 AuthorizationId: null,
                 ClientKey: null
             };
         }
-
-        const ownerId = Number(card.dataset.ownerId || 0);
 
         return {
             OwnerType: "AUTH",
@@ -167,7 +165,7 @@
     }
 
     // ==================================================
-    // INITIALIZE CARD
+    // INITIALIZE OLD DATA
     // ==================================================
 
     function initializeCard(card) {
@@ -235,6 +233,93 @@
     }
 
     // ==================================================
+    // DELETE OLD FILES
+    // ==================================================
+
+    function deleteAllOldFiles(card) {
+        const metadata = getOwnerMetadata(card);
+
+        const oldFiles = allFiles.filter(file =>
+            file.fileId > 0 &&
+            isSameOwner(file, metadata)
+        );
+
+        oldFiles.forEach(file => {
+            deletedFileIds.add(Number(file.fileId));
+        });
+
+        allFiles = allFiles.filter(file =>
+            !(
+                file.fileId > 0 &&
+                isSameOwner(file, metadata)
+            )
+        );
+    }
+
+    // ==================================================
+    // RESTORE OLD FILES
+    // ==================================================
+
+    function restoreOldFiles(card) {
+        const metadata = getOwnerMetadata(card);
+
+        const restoredIds = [];
+
+        deletedFileIds.forEach(id => {
+            restoredIds.push(id);
+        });
+
+        // ใช้ Snapshot เพื่อคืนไฟล์ที่ถูกนำออกจาก allFiles
+        const snapshot = card._oldFiles || [];
+
+        snapshot.forEach(file => {
+            if (
+                !allFiles.some(current =>
+                    Number(current.fileId) === Number(file.fileId)
+                )
+            ) {
+                allFiles.push(file);
+            }
+
+            deletedFileIds.delete(Number(file.fileId));
+        });
+    }
+
+    // ==================================================
+    // CHANGE STATE
+    // ==================================================
+
+    function checkCardChanges(card) {
+        const changes = getChanges(card);
+
+        const hasChanged =
+            changes.nameChanged ||
+            changes.addressChanged;
+
+        const alreadyDeleted =
+            card.dataset.oldFilesDeleted === "true";
+
+        if (hasChanged && !alreadyDeleted) {
+            card._oldFiles = allFiles.filter(file =>
+                file.fileId > 0 &&
+                isSameOwner(file, getOwnerMetadata(card))
+            );
+
+            deleteAllOldFiles(card);
+
+            card.dataset.oldFilesDeleted = "true";
+        }
+
+        if (!hasChanged && alreadyDeleted) {
+            restoreOldFiles(card);
+
+            card.dataset.oldFilesDeleted = "false";
+        }
+
+        renderFiles(card);
+    }
+
+    // ==================================================
     // FILE UI
     // ==================================================
 
@@ -261,7 +346,8 @@
 
         const meta = document.createElement("div");
         meta.className = "file-meta";
-        meta.textContent = FILE_TYPES[file.fileType] || file.fileType;
+        meta.textContent =
+            FILE_TYPES[file.fileType] || file.fileType;
 
         details.append(name, meta);
         info.append(icon, details);
@@ -325,7 +411,7 @@
     }
 
     // ==================================================
-    // RENDER ONE FILE SLOT
+    // RENDER FILE SLOT
     // ==================================================
 
     function renderFileSlot(card, type) {
@@ -343,28 +429,12 @@
 
         const file = getFileByType(card, type);
 
-        // มีไฟล์อยู่แล้ว
         if (file) {
             slot.appendChild(createFileItem(file));
-
-            if (
-                file.fileId &&
-                getRequiredFileTypes(card).includes(type)
-            ) {
-                const warning = document.createElement("small");
-
-                warning.className = "text-danger d-block mt-2";
-                warning.textContent =
-                    "กรุณาลบไฟล์เดิมก่อนเลือกไฟล์ใหม่";
-
-                slot.appendChild(warning);
-            }
 
             return slot;
         }
 
-        // ไม่มีไฟล์แล้ว และเป็นประเภทที่ต้องแสดง
-        // แสดง Upload ทันที
         const uploadSlot = createUploadSlot(type);
 
         slot.append(
@@ -391,7 +461,6 @@
             NAME_FILE_TYPES.includes(file.fileType)
         );
 
-        // ไม่มีการเปลี่ยนชื่อ และไม่มีไฟล์เดิม
         if (
             !NAME_FILE_TYPES.some(type =>
                 requiredTypes.includes(type)
@@ -405,16 +474,10 @@
         grid.className = "upload-grid mt-2";
 
         NAME_FILE_TYPES.forEach(type => {
-            const slot = renderFileSlot(card, type);
-
-            if (slot) {
-                grid.appendChild(slot);
-            }
+            grid.appendChild(renderFileSlot(card, type));
         });
 
-        if (grid.children.length > 0) {
-            container.appendChild(grid);
-        }
+        container.appendChild(grid);
     }
 
     // ==================================================
@@ -438,11 +501,7 @@
             return;
         }
 
-        const slot = renderFileSlot(card, "ADDRESS");
-
-        if (slot) {
-            container.appendChild(slot);
-        }
+        container.appendChild(renderFileSlot(card, "ADDRESS"));
     }
 
     // ==================================================
@@ -487,10 +546,7 @@
             return false;
         }
 
-        if (
-            file.size <= 0 ||
-            file.size > MAX_FILE_SIZE
-        ) {
+        if (file.size <= 0 || file.size > MAX_FILE_SIZE) {
             alert("ไฟล์ต้องมีขนาดมากกว่า 0 และไม่เกิน 10 MB");
 
             input.value = "";
@@ -559,17 +615,14 @@
 
         if (!file) return;
 
-        // ไฟล์เดิมใน Database
         if (fileId > 0) {
             deletedFileIds.add(fileId);
         }
 
-        // ลบไฟล์ออกจาก Array
         allFiles = allFiles.filter(current =>
             current !== file
         );
 
-        // Render ใหม่ ต้องแสดง Upload กลับมา
         renderFiles(card);
     }
 
@@ -641,10 +694,7 @@
         const id = metadata.OwnerId;
 
         allFiles.forEach(file => {
-            if (
-                isSameOwner(file, metadata) &&
-                file.fileId
-            ) {
+            if (isSameOwner(file, metadata) && file.fileId) {
                 deletedFileIds.add(Number(file.fileId));
             }
         });
@@ -673,9 +723,7 @@
             requiredTypes.forEach(type => {
                 const file = getFileByType(card, type);
 
-                if (file?.file) {
-                    return;
-                }
+                if (file?.file) return;
 
                 valid = false;
 
@@ -687,7 +735,7 @@
 
         if (!valid) {
             alert(
-                "กรุณาลบไฟล์เดิมที่ต้องการเปลี่ยน และแนบเอกสารใหม่ให้ครบถ้วน"
+                "กรุณาแนบเอกสารใหม่ให้ครบถ้วน"
             );
         }
 
@@ -928,10 +976,10 @@
     }
 
     // ==================================================
-    // EVENTS: INPUT
+    // EVENTS: BLUR
     // ==================================================
 
-    form.addEventListener("input", event => {
+    form.addEventListener("focusout", event => {
         const card = event.target.closest(".person-card");
         if (!card) return;
 
@@ -940,7 +988,7 @@
                 ".person-firstname, .person-lastname, .address-field"
             )
         ) {
-            renderFiles(card);
+            checkCardChanges(card);
         }
     });
 
@@ -949,15 +997,25 @@
     // ==================================================
 
     form.addEventListener("change", event => {
-        if (!event.target.matches(".upload-input")) {
+        const target = event.target;
+
+        if (
+            target.matches(
+                ".person-firstname, .person-lastname, .address-field"
+            )
+        ) {
+            const card = target.closest(".person-card");
+
+            if (card) checkCardChanges(card);
+
             return;
         }
 
-        if (!validateSelectedFile(event.target)) {
-            return;
-        }
+        if (!target.matches(".upload-input")) return;
 
-        addNewFile(event.target);
+        if (!validateSelectedFile(target)) return;
+
+        addNewFile(target);
     });
 
     // ==================================================
@@ -1001,7 +1059,14 @@
         initializeCard(card);
     });
 
-    getAllFiles().catch(error => {
+    getAllFiles().then(() => {
+        form.querySelectorAll(".person-card").forEach(card => {
+            card._oldFiles = allFiles.filter(file =>
+                file.fileId > 0 &&
+                isSameOwner(file, getOwnerMetadata(card))
+            );
+        });
+    }).catch(error => {
         console.error(error);
         alert(error.message);
     });
